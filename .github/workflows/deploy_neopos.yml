@@ -49,16 +49,19 @@ jobs:
             ID=$(cf -X POST "$API/d1/database" -d '{"name":"neopos-review"}' | jq -r '.result.uuid // empty')
           fi
           if [ -z "$ID" ]; then
-            echo "::warning::D1 database could not be created. The API token probably lacks the D1 Edit permission. Create a D1 database named neopos-review in the Cloudflare dashboard and bind it to the neosolution Pages project as NEOPOS_DB."
+            echo "::warning::D1 database could not be created or found with this API token. Create a D1 database named neopos-review in the Cloudflare dashboard and bind it to the neosolution Pages project as NEOPOS_DB. Passwords are still registered below."
+            BODY=$(jq -n --arg pw "$NEOPOS_PASSWORD" --arg ad "$NEOPOS_ADMIN" \
+              '{deployment_configs:{production:{env_vars:{NEOPOS_PASSWORD:{type:"secret_text",value:$pw},NEOPOS_ADMIN:{type:"secret_text",value:$ad}}}}}')
+          else
+            BODY=$(jq -n --arg id "$ID" --arg pw "$NEOPOS_PASSWORD" --arg ad "$NEOPOS_ADMIN" \
+              '{deployment_configs:{production:{d1_databases:{NEOPOS_DB:{id:$id}},env_vars:{NEOPOS_PASSWORD:{type:"secret_text",value:$pw},NEOPOS_ADMIN:{type:"secret_text",value:$ad}}}}}')
+          fi
+          RES=$(cf -X PATCH "$API/pages/projects/neosolution" -d "$BODY")
+          if [ "$(echo "$RES" | jq -r '.success')" != "true" ]; then
+            echo "::warning::Could not attach the database or passwords to the Pages project: $(echo "$RES" | jq -c '.errors')"
             exit 1
           fi
-          BODY=$(jq -n --arg id "$ID" --arg pw "$NEOPOS_PASSWORD" --arg ad "$NEOPOS_ADMIN" \
-            '{deployment_configs:{production:{d1_databases:{NEOPOS_DB:{id:$id}},env_vars:{NEOPOS_PASSWORD:{type:"secret_text",value:$pw},NEOPOS_ADMIN:{type:"secret_text",value:$ad}}}}}')
-          OK=$(cf -X PATCH "$API/pages/projects/neosolution" -d "$BODY" | jq -r '.success')
-          if [ "$OK" != "true" ]; then
-            echo "::warning::Could not attach the database or passwords to the Pages project."
-            exit 1
-          fi
+          echo "bound: $(echo "$RES" | jq -c '.result.deployment_configs.production | {d1: (.d1_databases // {} | keys), vars: (.env_vars // {} | keys)}')"
           echo "review storage ready"
 
       - name: Deploy to Cloudflare Pages
