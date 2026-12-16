@@ -36,7 +36,7 @@ jobs:
       - name: Hugo build
         run: cd site && hugo --baseURL https://neoretail.net/
 
-      # D1 만들기(없을 때만) → Pages 프로젝트에 연결 → 비밀번호 등록. 여러 번 돌려도 같은 결과.
+      # D1 만들기(없을 때만) → Pages 프로젝트에 연결 → 비밀번호 등록. 여러 번 돌려도 같은 결과다.
       - name: Set up review storage and passwords
         if: ${{ env.NEOPOS_PASSWORD != '' && env.NEOPOS_ADMIN != '' }}
         continue-on-error: true
