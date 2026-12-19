@@ -9,6 +9,15 @@ import { inquiryRoutes } from "./routes/inquiry";
 const isLegacy = (p: string) => p === "/neopos" || p.startsWith("/neopos/") || p.startsWith("/api/neopos/");
 
 export const app = new Hono<AppEnv>()
+  // 맨주소(neoretail.net)는 www로 보낸다
+  .use("*", async (c, next) => {
+    const url = new URL(c.req.url);
+    if (url.hostname === "neoretail.net") {
+      url.hostname = "www.neoretail.net";
+      return c.redirect(url.toString(), 301);
+    }
+    await next();
+  })
   .use("*", guard)
   .use("*", async (c, next) => {
     await next();
