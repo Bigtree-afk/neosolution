@@ -20,7 +20,7 @@ export default {
 <section class="page-head"><div class="wrap">
   <div class="eyebrow">도입 문의</div>
   <h1>무엇이 필요하신지 알려 주세요</h1>
-  <p class="lead">영업일 기준 하루 안에 연락드립니다. 이메일 <a href="mailto:${COMPANY.email}">${COMPANY.email}</a> 으로 보내셔도 됩니다.</p>
+  <p class="lead">영업일 기준 하루 안에 연락드립니다. 전화 <a href="tel:${COMPANY.tel.replace(/-/g, "")}">${COMPANY.tel}</a>, 이메일 <a href="mailto:${COMPANY.email}">${COMPANY.email}</a> 으로 보내셔도 됩니다.</p>
 </div></section>
 
 <section class="band" style="padding-top:0"><div class="wrap" style="max-width:820px">
