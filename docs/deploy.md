@@ -1,8 +1,8 @@
 # 배포
 
 - Worker `neoretail-web`, D1 `neoretail-web`(ecb46146-182d-497f-9ee8-c666ab0c1702), 같은 Cloudflare 계정.
-- master 병합 시 Cloudflare Workers Builds가 `npm run build` 후 배포한다(관제·자료실과 같은 방식).
-- 처음 한 번: D1 마이그레이션 적용(`npx wrangler d1 migrations apply neoretail-web --remote`), 비밀값 `MAIL_TO` 넣기.
+- master 병합 시 Cloudflare Workers Builds 트리거 "master → neoretail-web"가 `npm ci` 뒤 `npx wrangler d1 migrations apply neoretail-web --remote && npx wrangler deploy`를 돌린다(wrangler가 `npm run build`로 dist를 만든다). `*.md`·`neopos-review/` 변경만 있으면 건너뛴다.
+- 비밀값 `MAIL_TO`는 Worker에 넣어 두었다(저장소에는 넣지 않는다). 마이그레이션 0001은 2026-12-19에 적용됨.
 
 ## 문의 메일
 
