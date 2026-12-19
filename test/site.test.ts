@@ -76,3 +76,11 @@ describe("주소", () => {
     expect((await app.request("/api/nothing", {}, env)).status).toBe(404);
   });
 });
+
+describe("apex domain", () => {
+  it("redirects neoretail.net to www", async () => {
+    const res = await app.request("https://neoretail.net/van/?a=1", {}, env);
+    expect(res.status).toBe(301);
+    expect(res.headers.get("location")).toBe("https://www.neoretail.net/van/?a=1");
+  });
+});
