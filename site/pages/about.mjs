@@ -24,7 +24,9 @@ export default {
   <table class="tbl">
     <tr><th>상호</th><td>${COMPANY.name}</td></tr>
     <tr><th>대표</th><td>${COMPANY.ceo}</td></tr>
+    <tr><th>사업자등록번호</th><td>${COMPANY.bizNo}</td></tr>
     <tr><th>주소</th><td>${COMPANY.address}</td></tr>
+    <tr><th>전화</th><td><a href="tel:${COMPANY.tel.replace(/-/g, "")}">${COMPANY.tel}</a></td></tr>
     <tr><th>문의</th><td><a href="mailto:${COMPANY.email}">${COMPANY.email}</a> · <a href="/contact/">문의 양식</a></td></tr>
   </table>
 </div></section>

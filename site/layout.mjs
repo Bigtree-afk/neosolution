@@ -2,7 +2,9 @@
 export const COMPANY = {
   name: "주식회사 네오솔루션",
   ceo: "정치은",
-  address: "경기도 남양주시 별내중앙로 26, 1002호-389호",
+  bizNo: "308-86-03278",
+  address: "경기도 남양주시 별내중앙로 26, 10층 1002호-389호",
+  tel: "02-925-9282",
   email: "info@neoretail.net",
 };
 
@@ -55,7 +57,7 @@ ${body}
 <div><b>네오솔루션</b><p style="margin-top:10px">VAN 서비스로 매장의 카드 결제를 열고, 포스뷰·무인 판매 장비를 설치하고, 설치한 뒤에도 A/S와 원격 지원으로 돌봅니다.</p></div>
 <div><b>서비스</b><ul>${NAV.slice(0, 4).map(([h, l]) => `<li><a href="${h}">${l}</a></li>`).join("")}</ul></div>
 <div><b>회사</b><ul><li><a href="/about/">회사소개</a></li><li><a href="/contact/">도입 문의</a></li><li><a href="/privacy/">개인정보처리방침</a></li></ul></div>
-<div class="copy">${COMPANY.name} · 대표 ${COMPANY.ceo} · ${COMPANY.address} · <a href="mailto:${COMPANY.email}">${COMPANY.email}</a><br>© ${new Date().getFullYear()} NeoSolution. All rights reserved.</div>
+<div class="copy">${COMPANY.name} · 대표 ${COMPANY.ceo} · 사업자등록번호 ${COMPANY.bizNo}<br>${COMPANY.address} · 전화 <a href="tel:${COMPANY.tel.replace(/-/g, "")}">${COMPANY.tel}</a> · <a href="mailto:${COMPANY.email}">${COMPANY.email}</a><br>© ${new Date().getFullYear()} NeoSolution. All rights reserved.</div>
 </div></footer>
 <script src="/js/site.js?v=__V__" defer></script>${script}
 </body>
