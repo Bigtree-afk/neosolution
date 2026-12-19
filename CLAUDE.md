@@ -1,106 +1,35 @@
-# NeoSolution — 프로젝트 가이드
+# neosolution — 네오솔루션 회사 홈페이지 (www.neoretail.net)
 
-## 전체 구조
+2026-12-19 사용자 요청으로 예전 Hugo 사이트·인사이트 자동 발행(소비지수·유통정보·SNS 게시)을 지우고 새로 만들었다. 예전 내용은 git 이력에 있다.
 
-```
-publish_weekly.yml    → post_sns.yml   (workflow_run 트리거)
-publish_monthly.yml   → post_sns.yml   (workflow_run 트리거)
-monitor.yml                             (일간 상태 체크)
-```
+주식회사 네오솔루션 회사 홈페이지. **VAN 서비스**(사용자: "총판"보다 "VAN 서비스"로 표현, 2026-12-19)로 하는 일(카드 가맹·단말기 개통, 대리점 지원), **포스뷰**(투게더 POS 연동 POS+CCTV),
+**무인 판매**(직접 개발한 식권 키오스크·성인인증 자판기, 화면 이미지 위주), **설치·A/S**를 소개하고 도입 문의를 받는다.
 
-배포: Hugo → Cloudflare Pages → `neosolution.co.kr`
-이미지: Cloudflare R2
-사이트: `site/` 디렉토리
+사용자(동호)와는 **한국어**로 대화한다. 코드·커밋 메시지·식별자는 영어, 화면 문구와 주석은 한국어 가능.
 
-## 파이프라인 데이터 흐름 (4-Phase)
+## 1. 규칙
 
-```
-Phase 1: Collection (필수: KOSIS, BOK, News / 선택: CardData, SMBA, FoodPrice, Weather)
-Phase 2: Analysis (NCI/ISI 산출 → Claude AI 소비 트렌드 분석)
-Phase 3: Generation (콘텐츠 타입별 프롬프트 → Claude 포스트 생성 → 차트 → 품질 검증)
-Phase 4: Publishing (Hugo 마크다운 → git push → Cloudflare 배포)
-```
+1. **본부(내부) 시스템은 홈페이지에 아예 쓰지 않는다**: 내부 업무·VAN 정산 시스템의 이름·주소·화면·수치를 넣지 않는다. 자료실(aiflyer)도 노출하지 않는다(2026-12-19 사용자).
+2. 인사이트·소비지수·유통정보는 운영하지 않는다. 옛 주소는 `src/redirects.ts`로 옮긴다.
+3. 사실이 아닌 수치·후기·인증을 쓰지 않는다. 화면 이미지의 매장 이름·상품은 예시로 표시한다.
+4. **비밀값 커밋 금지**: `MAIL_TO`(문의 알림 받을 주소), `.dev.vars`는 커밋하지 않는다.
+5. 문의 개인정보는 답변에만 쓰고 1년 뒤 지운다(`src/cron.ts`). 로그에 남기지 않는다.
+6. 모든 요청은 `src/lib/guard.ts`를 먼저 지난다(취약점 경로 3회/10분 → 24시간 차단).
+7. 시각은 Unix ms(UTC) INTEGER, ID는 ULID(TEXT).
 
-## 핵심 차이점 (vs narrative/harness)
+## 2. 구성
 
-- `--region asia/us` 대신 `--content-type weekly/monthly/guide/special` 사용
-- 다국어 대신 한국어 단일 언어
-- NI(Narrative Index) 대신 NCI(Neo Consumption Index) / ISI(Industry Sentiment Index)
-- SNS: X/Bluesky/LinkedIn 대신 Telegram/Naver Blog/KakaoTalk
+| 구성 | 내용 |
+| --- | --- |
+| `site/` | 정적 페이지 원본. `pages/*.mjs`(본문) + `layout.mjs`(머리말·바닥글·회사 정보) → `scripts/build.mjs`가 `dist/`로 만든다 |
+| `src/` | Cloudflare Worker(Hono): 사이트 파일 서빙, `/api/inquiry`(D1 저장 + Email Routing 알림), 옛 주소 이동, `/neopos`·`/api/neopos/*`는 이전 Pages(neosolution)로 이어 줌 |
+| D1 `neoretail-web` | `inquiries`, `web_events`, `blocked_ips` |
+| `neopos-review/` | 네오포스 검토 페이지(/neopos). Pages 프로젝트 neosolution에 따로 배포(`.github/workflows/deploy_neopos.yml`) |
 
-## 타임존 규칙
+디자인은 관제 사이트 C안과 같다: 웜톤 바탕 #f7f6f2 + 딥그린 #0f5132, Pretendard.
 
-| 파이프라인 | cron (UTC) | 의미 |
-|---|---|---|
-| publish_weekly | `0 0 * * 1` | UTC 월 00:00 = **KST 월 09:00** |
-| publish_monthly | `0 0 1-7 * 1` | 매월 첫째 월요일 KST 09:00 |
-| monitor | `0 3 * * *` | UTC 03:00 = KST 12:00 |
+## 3. 작업 방식
 
-**날짜 계산**: 반드시 `TZ=Asia/Seoul date +%Y-%m-%d` 사용.
-
-## 알려진 함정
-
-### Hugo
-- `nci_scores` JSON → 반드시 `| jsonify | safeJS` 사용
-- `git add`는 경로 명시: `git add site/content/ site/data/ data/`
-
-### GitHub Actions
-- `if: success()`는 이전 skip에서 false → `if: ${{ !cancelled() }}` 사용
-- Cloudflare deploy 커밋 메시지에 한글 불가 → 영문 사용
-
-### 파이프라인
-- 선택 수집기는 non-fatal: 실패해도 파이프라인 계속
-- 분석 결과 캐시: `data/analysis_{date}_{type}.json` (재실행 시 캐시 사용)
-- NCI/ISI는 0~100 범위로 클램핑
-
-### SNS
-- 각 SNS 포스터는 독립적 (하나 실패해도 다른 것 계속)
-- Telegram: Markdown 파싱 모드 사용
-
-## 파이프라인 수동 실행
-
-```bash
-# 주간 리포트 (로컬 테스트)
-python pipeline/main.py --content-type weekly --date 2026-04-07 --no-push
-
-# 수집만
-python pipeline/main.py --content-type weekly --collect-only
-
-# 분석까지만
-python pipeline/main.py --content-type weekly --analyze-only
-
-# 월간 리포트
-python pipeline/main.py --content-type monthly --date 2026-04-01 --no-push
-```
-
-## Hugo 로컬 개발
-
-```bash
-cd site
-hugo serve
-# → http://localhost:1313/
-```
-
-## 프로젝트 디렉토리
-
-```
-neosolution/
-├── pipeline/          ← Python 파이프라인
-│   ├── main.py        ← 엔트리포인트
-│   ├── base_collector.py ← 수집기 베이스 클래스
-│   ├── collector.py   ← 뉴스 수집
-│   ├── kosis_collector.py ← 통계청 API
-│   ├── bok_collector.py ← 한국은행 API
-│   ├── analyzer.py    ← NCI/ISI 산출 + Claude 분석
-│   ├── generator.py   ← 콘텐츠 생성
-│   ├── publisher.py   ← Hugo 마크다운 발행
-│   ├── tracker.py     ← 예측 추적 (Brier Score)
-│   ├── monitor.py     ← R2/상태 모니터링
-│   ├── visuals/       ← 차트 생성 (Plotly)
-│   └── *_poster.py    ← SNS 포스터
-├── prompts/           ← Claude 프롬프트 템플릿
-├── config/            ← 업종/데이터소스/가중치 설정
-├── data/              ← 중간 데이터 (gitignored)
-├── site/              ← Hugo 사이트
-└── .github/workflows/ ← CI/CD
-```
+- 기능 단위 브랜치 → PR → master. CI(test, typecheck)가 통과해야 병합. 버전은 루트 `VERSION`(css·js 캐시 무효화에도 씀).
+- 테스트: `npm test`(빌드 + vitest). 미리보기: `npm run dev`.
+- 배포: `docs/deploy.md`.
