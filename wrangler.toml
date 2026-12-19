@@ -1,0 +1,33 @@
+# 네오솔루션 회사 홈페이지(www.neoretail.net). 사이트 파일 + 문의 접수 API를 한 Worker가 서빙한다.
+# 비밀값은 여기에 쓰지 않는다: MAIL_TO(문의 알림 받을 주소)는 `npx wrangler secret put MAIL_TO` 또는 대시보드
+name = "neoretail-web"
+main = "src/index.ts"
+compatibility_date = "2026-11-01"
+# 네오솔루션 Cloudflare 계정 (식권·자판기·관제와 같은 계정, 비밀값 아님)
+account_id = "47fe6e69c0f12d671ca1b1e666916b6a"
+# 미리보기는 workers.dev. www.neoretail.net 연결은 사용자 확인 뒤(이전 Pages 프로젝트 neosolution에서 옮김)
+workers_dev = true
+
+[build]
+command = "npm run build"
+
+[assets]
+directory = "./dist"
+binding = "ASSETS"
+not_found_handling = "404-page"
+html_handling = "auto-trailing-slash"
+run_worker_first = true
+
+[vars]
+# 네오포스 기획 검토 페이지(/neopos, /api/neopos/*)는 이전 Pages 프로젝트에 그대로 두고 이어 준다
+LEGACY_ORIGIN = "https://neosolution.pages.dev"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "neoretail-web"
+database_id = "ecb46146-182d-497f-9ee8-c666ab0c1702"
+migrations_dir = "migrations"
+
+# 문의 알림 메일. info@neoretail.net 으로 오는 메일과 같은 곳(Email Routing 확인 주소)으로 보낸다
+[[send_email]]
+name = "MAIL"
