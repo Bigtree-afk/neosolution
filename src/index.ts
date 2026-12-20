@@ -37,6 +37,8 @@ export const app = new Hono<AppEnv>()
   .route("/", inquiryRoutes)
   .all("*", async (c) => {
     const url = new URL(c.req.url);
+    // 예전에 알려 준 주소 /neopos.html은 /neopos로 옮긴다
+    if (url.pathname === "/neopos.html") return c.redirect("/neopos" + url.search, 301);
     if (isLegacy(url.pathname) && c.env.LEGACY_ORIGIN) {
       const target = new URL(url.pathname + url.search, c.env.LEGACY_ORIGIN);
       return fetch(new Request(target, c.req.raw));

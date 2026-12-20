@@ -72,6 +72,11 @@ describe("주소", () => {
     for (const p of ["/.env", "/wp-login.php", "/.git/config"]) expect((await app.request(p, h, env)).status).toBe(404);
     expect((await app.request("/", h, env)).status).toBe(403);
   });
+  it("예전 검토 페이지 주소 /neopos.html은 /neopos로 옮긴다", async () => {
+    const r = await app.request("/neopos.html", {}, env);
+    expect(r.status).toBe(301);
+    expect(r.headers.get("Location")).toBe("/neopos");
+  });
   it("없는 API는 404", async () => {
     expect((await app.request("/api/nothing", {}, env)).status).toBe(404);
   });
