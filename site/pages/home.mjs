@@ -45,7 +45,7 @@ export default {
   <div class="phones" style="flex-wrap:wrap">
     ${phone("/img/meal-qty.webp", "식권 키오스크 수량 선택 화면")}
     ${phone("/img/meal-pay.webp", "식권 키오스크 카드 결제 화면")}
-    ${phone("/img/vend-list.webp", "성인인증 자판기 상품 목록 화면")}
+    ${phone("/img/vend-detail.webp", "성인인증 자판기 상품 상세 화면")}
     ${phone("/img/vend-pay.webp", "성인인증 자판기 결제 화면")}
   </div>
   <p style="margin:28px auto 0;text-align:center"><a class="btn sec" href="/unmanned/">화면 더 보기</a></p>

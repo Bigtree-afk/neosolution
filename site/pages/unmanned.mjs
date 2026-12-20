@@ -25,6 +25,7 @@ export default {
   <div class="phones" style="flex-wrap:wrap">
     ${phone("/img/vend-idle.webp", "자판기 대기 화면")}
     ${phone("/img/vend-list.webp", "상품 목록 화면")}
+    ${phone("/img/vend-detail.webp", "상품 상세 화면")}
     ${phone("/img/vend-pay.webp", "결제 화면")}
   </div>
   <p class="note" style="text-align:center;margin:20px auto 0">화면의 매장 이름과 상품은 예시입니다.</p>
